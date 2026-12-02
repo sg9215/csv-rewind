@@ -1,0 +1,346 @@
+{
+  "schema": "csv-rewind/plan@v1",
+  "file": {
+    "path": "sales-export.csv",
+    "bytes": 476,
+    "sha256": "b79ecfae43471c3838a742b4920a48fa08b3f24d9f7d71d52f83e4fe6e73866f",
+    "encoding": "utf-8-sig",
+    "delimiter": ";",
+    "line_endings": {
+      "crlf": 10,
+      "lf": 0,
+      "cr": 0
+    },
+    "delimiter_sniff": {
+      ",": {
+        "modal_fields": 1,
+        "consistency": 0.6
+      },
+      ";": {
+        "modal_fields": 8,
+        "consistency": 0.8
+      },
+      "tab": {
+        "modal_fields": 1,
+        "consistency": 1.0
+      },
+      "|": {
+        "modal_fields": 1,
+        "consistency": 0.9
+      }
+    }
+  },
+  "structure": {
+    "header_row": 2,
+    "rows": 8,
+    "fields": 8,
+    "short_rows": 0,
+    "long_rows": 1,
+    "header_names": [
+      "Region",
+      "Invoice",
+      "Amount EUR",
+      "Due Date",
+      "Active",
+      "Notes",
+      "",
+      "Source"
+    ]
+  },
+  "profile": "standard",
+  "verdict": "consent-required",
+  "steps": [
+    {
+      "seq": 1,
+      "op": "transcode",
+      "tier": "SAFE",
+      "codes": [
+        "C00"
+      ],
+      "params": {
+        "encoding": "utf-8-sig"
+      },
+      "rationale": "source decodes as utf-8-sig, not plain UTF-8",
+      "impact": {
+        "count": 1
+      }
+    },
+    {
+      "seq": 2,
+      "op": "resniff_delimiter",
+      "tier": "SAFE",
+      "codes": [
+        "C01"
+      ],
+      "params": {
+        "from": ";"
+      },
+      "rationale": "delimiter ';'",
+      "impact": {
+        "count": 1
+      }
+    },
+    {
+      "seq": 3,
+      "op": "promote_header",
+      "tier": "RISKY",
+      "codes": [
+        "C16"
+      ],
+      "params": {
+        "row_index": 1
+      },
+      "rationale": "1 preamble row(s) before the real header",
+      "impact": {
+        "rows": 1
+      }
+    },
+    {
+      "seq": 4,
+      "op": "drop_repeated_headers",
+      "tier": "RISKY",
+      "codes": [
+        "C18"
+      ],
+      "params": {},
+      "rationale": "repeated header rows inside the data",
+      "impact": {
+        "rows": 1
+      }
+    },
+    {
+      "seq": 5,
+      "op": "drop_trailing_rows",
+      "tier": "RISKY",
+      "codes": [
+        "C17"
+      ],
+      "params": {
+        "prefixes": [
+          "total",
+          "totals",
+          "grand total",
+          "grandTOTAL",
+          "sum",
+          "subtotal",
+          "average",
+          "avg",
+          "mean",
+          "footer",
+          "end of report",
+          "page "
+        ]
+      },
+      "rationale": "trailing summary/junk rows",
+      "impact": {
+        "rows": 1
+      }
+    },
+    {
+      "seq": 6,
+      "op": "sanitize_control_chars",
+      "tier": "SAFE",
+      "codes": [
+        "C13"
+      ],
+      "params": {},
+      "rationale": "cells containing control characters",
+      "impact": {
+        "cells": 1
+      }
+    },
+    {
+      "seq": 7,
+      "op": "trim_cells",
+      "tier": "SAFE",
+      "codes": [
+        "C04"
+      ],
+      "params": {},
+      "rationale": "cells with outer whitespace",
+      "impact": {
+        "cells": 2
+      }
+    },
+    {
+      "seq": 8,
+      "op": "normalize_nulls",
+      "tier": "SAFE",
+      "codes": [
+        "C05"
+      ],
+      "params": {
+        "tokens": [
+          "",
+          "-",
+          "--",
+          "---",
+          "n.a.",
+          "n/a",
+          "na",
+          "nan",
+          "none",
+          "null",
+          "–",
+          "—"
+        ]
+      },
+      "rationale": "non-empty null tokens",
+      "impact": {
+        "cells": 2
+      }
+    },
+    {
+      "seq": 9,
+      "op": "slugify_headers",
+      "tier": "SAFE",
+      "codes": [
+        "C03",
+        "C14"
+      ],
+      "params": {},
+      "rationale": "empty header names",
+      "impact": {
+        "columns": 8
+      }
+    },
+    {
+      "seq": 10,
+      "op": "quarantine_ragged_rows",
+      "tier": "RISKY",
+      "codes": [
+        "C02"
+      ],
+      "params": {},
+      "rationale": "1 row(s) have extra fields - quarantined, never cut",
+      "impact": {
+        "rows": 1
+      }
+    },
+    {
+      "seq": 11,
+      "op": "coerce_numeric",
+      "tier": "RISKY",
+      "codes": [
+        "C06"
+      ],
+      "params": {
+        "columns": {
+          "amount_eur": {
+            "style": "eu"
+          }
+        }
+      },
+      "rationale": "formatted numerics (currency / thousands / percent) rewritten as plain numbers",
+      "impact": {
+        "cells": 4,
+        "columns": [
+          "amount_eur"
+        ]
+      }
+    },
+    {
+      "seq": 12,
+      "op": "coerce_date",
+      "tier": "RISKY",
+      "codes": [
+        "C07"
+      ],
+      "params": {
+        "columns": {
+          "due_date": "%d.%m.%Y"
+        }
+      },
+      "rationale": "dates rewritten as ISO 8601 using the detected format",
+      "impact": {
+        "cells": 1,
+        "columns": [
+          "due_date"
+        ]
+      }
+    },
+    {
+      "seq": 13,
+      "op": "coerce_bool",
+      "tier": "RISKY",
+      "codes": [
+        "C15"
+      ],
+      "params": {
+        "columns": [
+          "active"
+        ]
+      },
+      "rationale": "boolean vocabulary mapped to true/false",
+      "impact": {
+        "columns": [
+          "active"
+        ]
+      }
+    },
+    {
+      "seq": 14,
+      "op": "dedupe_rows",
+      "tier": "RISKY",
+      "codes": [
+        "C08"
+      ],
+      "params": {
+        "keep": "first"
+      },
+      "rationale": "exact duplicate rows",
+      "impact": {
+        "rows": 1
+      }
+    },
+    {
+      "seq": 15,
+      "op": "drop_empty_columns",
+      "tier": "RISKY",
+      "codes": [
+        "C10"
+      ],
+      "params": {
+        "columns": [
+          "column_7"
+        ]
+      },
+      "rationale": "columns with no non-null values",
+      "impact": {
+        "columns": [
+          "column_7"
+        ]
+      }
+    },
+    {
+      "seq": 16,
+      "op": "drop_constant_columns",
+      "tier": "RISKY",
+      "codes": [
+        "C10"
+      ],
+      "params": {
+        "columns": [
+          "source"
+        ]
+      },
+      "rationale": "columns holding a single constant value",
+      "impact": {
+        "columns": [
+          "source"
+        ]
+      }
+    }
+  ],
+  "pending_consent": [
+    "C02",
+    "C06",
+    "C07",
+    "C08",
+    "C10",
+    "C15",
+    "C16",
+    "C17",
+    "C18"
+  ]
+}
