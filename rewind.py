@@ -357,7 +357,12 @@ def parse_table(text: str, delimiter: str):
     'header_row' is the first parsed row (the loader does not decide
     what the *real* header is - promote_header does, with consent).
     Raises OperationalError when a field exceeds the size ceiling.
+    NUL bytes are stripped at load on every Python version (the 3.10
+    csv reader rejects them outright); they are counted by the triage
+    scan as C13 control characters, so the removal is visible.
     """
+    if "\x00" in text:
+        text = text.replace("\x00", "")
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
     rows = []
     try:
@@ -711,10 +716,13 @@ def triage_file(path, max_bytes):
         findings.append(Finding(
             "C19", 1, "header only - the file has no data rows"))
     # raw cell defects are scanned on the structural rows (pre-trim),
-    # because the plan must *see* the damage the ops will repair
+    # because the plan must *see* the damage the ops will repair;
+    # NUL bytes were stripped at load on every Python version and are
+    # counted here so the removal is visible in the C13 finding
+    nul_cells = text.count("\x00")
     ws_cells = 0
     null_cells = 0
-    ctrl_cells = 0
+    ctrl_cells = nul_cells
     formula_cells = 0
     for row in structural_rows:
         for cell in row:
