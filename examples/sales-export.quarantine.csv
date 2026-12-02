@@ -1,0 +1,2 @@
+_row,_reason,region,invoice,amount_eur,due_date,active,notes,column_7,source
+6,overlong row: 9 fields vs 8 columns,South,INV-004,"42,00",07.05.2026,n,fine,toomany,ERP,extra
