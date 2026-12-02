@@ -57,6 +57,11 @@ that only has report-only defects is `cleanable` with zero steps.
   column).
 - **Booleans need two distinct values** and a non-canonical
   vocabulary: an all-`true`/`false` column is already clean.
+- **C13 and NUL bytes**: NUL (`0x00`) bytes are stripped at load
+  time on every Python version (the 3.10 csv reader rejects them
+  outright) and counted in the C13 finding, so the removal is always
+  visible; all other control characters survive parsing and are
+  stripped by the sanitize operation with per-cell evidence.
 - **C20 formula starters** are `=`, `+`, `@`, tab, CR, and a leading
   `-` that is not part of a number (negative numbers are fine).
   Detection always runs; the neutralization op is opt-in via
