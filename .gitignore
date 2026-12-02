@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+*.egg-info/
+.DS_Store
+.csv-rewind-*.tmp
+.rewind-tmp-*
