@@ -1,0 +1,4 @@
+region,invoice,amount_eur,due_date,active,notes
+North,INV-101,2500.75,2026-06-30,true,ok
+North,INV-102,1100,2026-07-15,false,pending
+South,INV-103,90.25,2026-07-31,true,
