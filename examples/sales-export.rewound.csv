@@ -1,0 +1,10 @@
+﻿Q1 2026 - QUARTERLY SALES REPORT (do not edit)
+Region;Invoice;Amount EUR;Due Date;Active;Notes;;Source
+West;INV-001;  1.234,56 € ;31.03.2026;yes;ok;;ERP
+West;INV-001;  1.234,56 € ;31.03.2026;yes;ok;;ERP
+East;INV-002;780,50;15.04.2026;no;=cmd|' /C calc';;ERP
+East;INV-003;999;01.05.2026;y;NA;;ERP
+Region;Invoice;Amount EUR;Due Date;Active;Notes;;Source
+South;INV-004;42,00;07.05.2026;n;fine;toomany;ERP;extra
+South;INV-005;-;09.05.2026;n;ok;;ERP
+Total;;;;;;;

@@ -1,0 +1,23 @@
+  SOURCE      sales-export.csv - 476 bytes, utf-8-sig, delimiter ';'
+  STRUCTURE   8 rows x 8 fields (header at file row 2)
+  DIAGNOSIS
+   [C00] source decodes as utf-8-sig, not plain UTF-8  x1  (SAFE)
+   [C01] delimiter ';'  x1  (SAFE)
+   [C16] 1 preamble row(s) before the real header  x1  (RISKY)
+   [C02] data row 5: overlong row  x1  (RISKY/SAFE)
+   [C03] empty header names  x1  (SAFE)
+   [C14] header names are not identifier-safe  x1  (SAFE)
+   [C04] cells with outer whitespace  x2  (SAFE)
+   [C05] non-empty null tokens  x2  (SAFE)
+   [C13] cells containing control characters  x1  (SAFE)
+   [C20] cells that could execute as formulas in a spreadsheet  x1  (RISKY)
+   [C06] column 'Amount EUR': formatted numerics (eu style)  x4  (RISKY)
+   [C07] column 'Due Date': dates as %d.%m.%Y  x5  (RISKY)
+   [C15] column 'Active': boolean vocabulary  x5  (RISKY)
+   [C10] column '': empty  x1  (RISKY)
+   [C10] column 'Source': constant 'ERP'  x1  (RISKY)
+   [C08] exact duplicate rows  x1  (RISKY)
+   [C18] repeated header rows inside the data  x1  (RISKY)
+   [C17] trailing summary/junk rows  x1  (RISKY)
+  verdict     : CONSENT-REQUIRED
+  pending     : C02 C06 C07 C08 C10 C15 C16 C17 C18  (risky ops wait for --consent)

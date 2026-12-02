@@ -1,0 +1,5 @@
+region,invoice,amount_eur,due_date,active,notes
+West,INV-001,1234.56,2026-03-31,true,ok
+East,INV-002,780.5,2026-04-15,false,'=cmd|' /C calc'
+East,INV-003,999,2026-05-01,true,
+South,INV-005,,2026-05-09,false,ok

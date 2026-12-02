@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile check
+        run: python -m py_compile rewind.py
+      - name: Run test suite (162 tests)
+        run: python -m unittest discover -s tests -v
+      - name: Selfcheck (13 engine invariants)
+        run: python3 rewind.py selfcheck
+      - name: Replay the examples and verify the committed artifacts
+        run: |
+          bash examples/make-examples.sh
+          git diff --exit-code -- examples/ || {
+            echo "committed examples differ from engine output"; exit 1; }
